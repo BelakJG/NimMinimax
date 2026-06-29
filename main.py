@@ -1,16 +1,45 @@
-# This is a sample Python script.
+from functools import cache
 
-# Press Shift+F10 to execute it or replace it with your code.
-# Press Double Shift to search everywhere for classes, files, tool windows, actions, and settings.
+@cache
+def minimax(turn, piles):
+    if sum(piles) == 0:
+        return 1 if turn == 0 else -1
 
+    possible_moves = []
+    for i in range(len(piles)):
+        for num_to_remove in range(1, piles[i] + 1):
+            new_move = list(piles)
+            new_move[i] -= num_to_remove
+            possible_moves.append(new_move)
 
-def print_hi(name):
-    # Use a breakpoint in the code line below to debug your script.
-    print(f'Hi, {name}')  # Press Ctrl+F8 to toggle the breakpoint.
+    move_scores = []
+    for move in possible_moves:
+        score = minimax((turn + 1) % 2, tuple(move))
+        move_scores.append(score)
+
+    return max(move_scores) if turn == 0 else min(move_scores)
+
+def find_best(turn, piles):
+    possible_moves = []
+    for i in range(len(piles)):
+        for num_to_remove in range(1, piles[i] + 1):
+            new_move = piles.copy()
+            new_move[i] -= num_to_remove
+            possible_moves.append(new_move)
+
+    move_scores = []
+    for move in possible_moves:
+        move_scores.append(minimax((turn + 1) % 2, tuple(move)))
+    return possible_moves[move_scores.index(max(move_scores) if turn == 0 else min(move_scores))]
 
 
 # Press the green button in the gutter to run the script.
 if __name__ == '__main__':
-    print_hi('PyCharm')
-
-# See PyCharm help at https://www.jetbrains.com/help/pycharm/
+    piles = [1, 3, 4, 7]
+    print(f"Beginning piles are {piles}")
+    while sum(piles) > 1:
+        piles = find_best(0, piles)
+        print(f"Your best move is {piles}")
+        index = int(input("What pile did your opponent remove from?: ")) - 1
+        num = int(input("How many sticks did they remove?: "))
+        piles[index] -= num
