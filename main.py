@@ -15,6 +15,8 @@ def minimax(turn, piles):
     move_scores = []
     for move in possible_moves:
         score = minimax((turn + 1) % 2, tuple(move))
+        if (turn == 0 and score == 1) or (turn == 1 and score == -1):
+            return score
         move_scores.append(score)
 
     return max(move_scores) if turn == 0 else min(move_scores)
@@ -35,9 +37,9 @@ def find_best(turn, piles):
 
 # Press the green button in the gutter to run the script.
 if __name__ == '__main__':
-    piles = [1, 3, 4, 7]
+    piles = [1,3,5,7]
     print(f"Beginning piles are {piles}")
-    while sum(piles) > 1:
+    while sum(piles) >= 1:
         piles = find_best(0, piles)
         print(f"Your best move is {piles}")
         index = int(input("What pile did your opponent remove from?: ")) - 1
